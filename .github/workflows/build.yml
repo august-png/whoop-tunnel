@@ -1,0 +1,61 @@
+name: Build WhoopTunnel IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app || sudo xcode-select -s /Applications/Xcode.app
+
+      - name: Compile and Package IPA
+        run: |
+          SDK_PATH=$(xcrun --sdk iphoneos --show-sdk-path)
+          echo "Using SDK: $SDK_PATH"
+          TARGET="arm64-apple-ios16.0"
+          
+          xcrun --sdk iphoneos swiftc \
+            -target "$TARGET" \
+            -sdk "$SDK_PATH" \
+            -O \
+            App.swift ContentView.swift WhoopBluetoothManager.swift CloudSyncManager.swift \
+            -o WhoopTunnel \
+            -framework UIKit \
+            -framework SwiftUI \
+            -framework CoreBluetooth \
+            -lz
+            
+          mkdir -p Payload/WhoopTunnel.app
+          cp WhoopTunnel Info.plist Payload/WhoopTunnel.app/
+          chmod +x Payload/WhoopTunnel.app/WhoopTunnel
+          codesign -s - --force --deep Payload/WhoopTunnel.app
+          zip -q -r WhoopTunnel.ipa Payload/
+          ls -lh WhoopTunnel.ipa
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhoopTunnel-ipa
+          path: WhoopTunnel.ipa
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/') || github.ref == 'refs/heads/main'
+        with:
+          tag_name: v1.0.0
+          name: "WhoopTunnel v1.0.0"
+          body: "Direct IPA build of WhoopTunnel for Signulous / SideStore installation."
+          files: WhoopTunnel.ipa
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
