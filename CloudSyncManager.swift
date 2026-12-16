@@ -53,7 +53,8 @@ class CloudSyncManager: ObservableObject {
         URLSession.shared.dataTask(with: request) { [weak self] _, response, error in
             DispatchQueue.main.async {
                 if let httpRes = response as? HTTPURLResponse, httpRes.statusCode == 200 {
-                    self?.lastSyncStatus = "Live Synced (\(formatTime(Date())))"
+                    let timeStr = CloudSyncManager.formatTime(Date())
+                    self?.lastSyncStatus = "Live Synced (\(timeStr))"
                     self?.syncedCount += batch.count
                 } else {
                     self?.lastSyncStatus = "Sync Error: \(error?.localizedDescription ?? "Network")"
@@ -104,13 +105,13 @@ class CloudSyncManager: ObservableObject {
         URLSession.shared.dataTask(with: request).resume()
     }
 
-    private func formatDate(_ date: Date) -> String {
+    static func formatDate(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         return formatter.string(from: date)
     }
 
-    private func formatTime(_ date: Date) -> String {
+    static func formatTime(_ date: Date) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "HH:mm:ss"
         return formatter.string(from: date)
