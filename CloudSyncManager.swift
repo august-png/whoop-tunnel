@@ -38,7 +38,7 @@ class CloudSyncManager: ObservableObject {
 
         let payload: [String: Any] = [
             "live_hr": bt.currentBPM,
-            "day": formatDate(Date()),
+            "day": CloudSyncManager.formatDate(Date()),
             "hr_samples": batch
         ]
 
