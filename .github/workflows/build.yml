@@ -7,7 +7,7 @@ on:
 
 jobs:
   build:
-    runs-on: macos-13
+    runs-on: macos-14
     permissions:
       contents: write
     steps:
@@ -15,7 +15,11 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Select Xcode
-        run: sudo xcode-select -s /Applications/Xcode_15.4.app || sudo xcode-select -s /Applications/Xcode.app
+        run: |
+          sudo xcode-select -s /Applications/Xcode_15.4.app 2>/dev/null || \
+          sudo xcode-select -s /Applications/Xcode_16.0.app 2>/dev/null || \
+          sudo xcode-select -s /Applications/Xcode.app 2>/dev/null || true
+          xcrun --version
 
       - name: Compile and Package IPA
         run: |
@@ -53,7 +57,7 @@ jobs:
         with:
           tag_name: v1.0.0
           name: "WhoopTunnel v1.0.0"
-          body: "Direct IPA build of WhoopTunnel for Signulous / SideStore installation."
+          body: "Direct IPA build of WhoopTunnel for Signulous / SideStore / TrollStore installation."
           files: WhoopTunnel.ipa
           draft: false
           prerelease: false
